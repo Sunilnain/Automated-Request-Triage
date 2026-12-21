@@ -1,0 +1,39 @@
+﻿@model DashboardPage
+@{ ViewData["Title"] = "Overview"; }
+<div class="page-heading">
+    <div><div class="eyebrow">@((ViewData["Team"] as string)?.ToUpperInvariant() ?? "SUPPORT OPERATIONS")</div><h1>Request overview</h1><p class="text-muted">A clear view of what needs attention.</p></div>
+    <a class="btn btn-primary" asp-controller="Requests" asp-action="Submit"><i class="bi bi-plus-lg" aria-hidden="true"></i> New request</a>
+</div>
+<section class="metrics" aria-label="Request statistics">
+    <a class="metric" asp-controller="Requests" asp-action="Drafts"><span class="metric-label"><i class="bi bi-clipboard-check" aria-hidden="true"></i> Pending review</span><strong>@Model.Pending.Count.ToString("D2")</strong><span class="metric-note">Awaiting a human decision <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span></a>
+    <a class="metric" asp-controller="Tickets" asp-action="Index"><span class="metric-label"><i class="bi bi-stack" aria-hidden="true"></i> Approved tickets</span><strong>@Model.Approved.Count.ToString("D2")</strong><span class="metric-note">Ready for the support team <i class="bi bi-arrow-up-right" aria-hidden="true"></i></span></a>
+    <div class="metric"><span class="metric-label"><i class="bi bi-slash-circle" aria-hidden="true"></i> Rejected drafts</span><strong>@Model.RejectedCount.ToString("D2")</strong><span class="metric-note">Kept out of the ticket queue</span></div>
+</section>
+<section class="work-section">
+    <div class="section-heading"><h2>Needs review <span class="count-label">@Model.Pending.Count</span></h2><a asp-controller="Requests" asp-action="Drafts">View all drafts <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+    @if (Model.Pending.Count == 0)
+    {
+        <div class="empty-state"><i class="bi bi-check2-circle" aria-hidden="true"></i><h3>You're all caught up</h3><p>No drafts are waiting for review.</p><a asp-controller="Requests" asp-action="Submit">Submit a request</a></div>
+    }
+    else
+    {
+        <div class="request-list">
+        @foreach (var ticket in Model.Pending.OrderByDescending(ticket => ticket.Draft.Priority).Take(5))
+        {
+            <article class="request-row">
+                <div class="request-avatar" aria-hidden="true">@ticket.Request.RequesterName[..1]</div>
+                <div class="request-info"><div class="ticket-meta">REQ-@ticket.Id <span>@ticket.Request.RequesterName</span></div><a class="request-title" asp-controller="Requests" asp-action="Review" asp-route-id="@ticket.Id">@ticket.Draft.Title</a><div class="row-badges"><span class="badge category-badge">@ticket.Draft.Category.Label()</span><span class="team-label">@ticket.Draft.Team.Label()</span></div></div>
+                <span class="badge priority-@ticket.Draft.Priority.ToString().ToLowerInvariant()">@ticket.Draft.Priority</span>
+                <a class="icon-action" title="Review draft #@ticket.Id" aria-label="Review draft #@ticket.Id" asp-controller="Requests" asp-action="Review" asp-route-id="@ticket.Id"><i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            </article>
+        }
+        </div>
+    }
+</section>
+<section class="recent-section"><div class="section-heading"><h2>Recently approved</h2><a asp-controller="Tickets" asp-action="Index">Open queue <i class="bi bi-arrow-right" aria-hidden="true"></i></a></div>
+@if (Model.Approved.Count == 0) { <p class="text-muted">No approved tickets yet.</p> }
+@foreach (var ticket in Model.Approved.OrderByDescending(ticket => ticket.ReviewedAt).Take(3))
+{
+    <div class="approved-row"><i class="bi bi-check-circle" aria-hidden="true"></i><a asp-controller="Requests" asp-action="Review" asp-route-id="@ticket.Id">@ticket.Draft.Title</a><span class="badge status-approved">Approved</span></div>
+}
+</section>

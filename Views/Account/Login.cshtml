@@ -1,0 +1,25 @@
+@model LoginInput
+@inject AutomatedRequestTriage.Services.UserStore Users
+@inject IWebHostEnvironment Env
+@{ ViewData["Title"] = "Sign in"; }
+<div class="page-heading"><div><div class="eyebrow">WELCOME</div><h1>Sign in</h1><p class="text-muted">Sign in to submit requests or review your team's queue.</p></div></div>
+<form asp-action="Login" method="post" class="request-form" style="max-width: 480px">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <input type="hidden" asp-for="ReturnUrl" />
+    <div class="mb-4"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" autocomplete="username" required maxlength="200" /><span asp-validation-for="Email" class="text-danger"></span></div>
+    <div class="mb-4"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" autocomplete="current-password" required maxlength="200" /><span asp-validation-for="Password" class="text-danger"></span></div>
+    <div class="form-actions"><button class="btn btn-primary" type="submit"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i> Sign in</button><a asp-action="Register" class="btn btn-link">Create an account</a></div>
+</form>
+@if (Env.IsDevelopment())
+{
+    <section class="mt-4" style="max-width: 480px">
+        <h2 class="h6">Demo accounts (Development only)</h2>
+        <ul class="small text-muted">
+        @foreach (var user in Users.All)
+        {
+            <li>@user.Email &mdash; @user.Name, @(user.Team is { } team ? $"{team.Label()} admin" : "Employee")</li>
+        }
+        </ul>
+    </section>
+}
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

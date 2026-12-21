@@ -1,0 +1,17 @@
+@model QueuePage
+@{ ViewData["Title"] = "Ticket Queue"; }
+<div class="page-heading"><div><div class="eyebrow">APPROVED REQUESTS@((ViewData["Team"] as string) is { } team ? " · " + team.ToUpperInvariant() : "")</div><h1>Ticket queue <span class="count-label">@Model.Tickets.Count</span></h1><p class="text-muted">Reviewed and ready for the team.</p></div><a class="btn btn-outline-secondary" asp-controller="Requests" asp-action="Drafts"><i class="bi bi-clipboard-check" aria-hidden="true"></i> Review drafts</a></div>
+<form method="get" class="queue-filters"><div><label for="category" class="form-label">Category</label><select id="category" name="category" class="form-select"><option value="">All categories</option>@foreach (var value in Enum.GetValues<Category>()) { <option value="@value" selected="@(Model.Category == value)">@value.Label()</option> }</select></div><div><label for="priority" class="form-label">Priority</label><select id="priority" name="priority" class="form-select"><option value="">All priorities</option>@foreach (var value in Enum.GetValues<Priority>()) { <option value="@value" selected="@(Model.Priority == value)">@value</option> }</select></div><button class="btn btn-primary" type="submit"><i class="bi bi-funnel" aria-hidden="true"></i> Apply filters</button><a asp-action="Index" class="btn btn-link">Clear</a></form>
+@if (Model.Tickets.Count == 0)
+{
+    <div class="empty-state"><i class="bi bi-inbox" aria-hidden="true"></i><h2>No tickets found</h2><p>No approved tickets match this view.</p><a asp-action="Index">Clear filters</a><a asp-controller="Requests" asp-action="Drafts" class="ms-3">Review drafts</a></div>
+}
+else
+{
+    <div class="table-responsive queue-table"><table class="table align-middle"><thead><tr><th scope="col">Ticket</th><th scope="col">Requester</th><th scope="col">Category / team</th><th scope="col">Priority</th><th scope="col">Status</th><th scope="col">Created (UTC)</th></tr></thead><tbody>
+    @foreach (var ticket in Model.Tickets)
+    {
+        <tr><td><span class="ticket-meta">REQ-@ticket.Id</span><a class="queue-title" asp-controller="Requests" asp-action="Review" asp-route-id="@ticket.Id">@ticket.Draft.Title</a></td><td><strong>@ticket.Request.RequesterName</strong><small>@ticket.Request.RequesterEmail</small></td><td><span class="badge category-badge">@ticket.Draft.Category.Label()</span><small>@ticket.Draft.Team.Label()</small></td><td><span class="badge priority-@ticket.Draft.Priority.ToString().ToLowerInvariant()">@ticket.Draft.Priority</span></td><td><span class="badge status-approved">Approved</span></td><td><time datetime="@ticket.CreatedAt.ToString("O")">@ticket.CreatedAt.ToString("dd MMM yyyy")<small>@ticket.CreatedAt.ToString("HH:mm")</small></time></td></tr>
+    }
+    </tbody></table></div>
+}

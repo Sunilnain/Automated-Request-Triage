@@ -1,0 +1,25 @@
+{
+        "version": "2.0.0",
+        "tasks": [
+                {
+                        "label": "Run Automated Request Triage",
+                        "type": "shell",
+                        "command": "dotnet",
+                        "args": [
+                                "run",
+                                "--project",
+                                "/Users/snain/AutomatedRequestTriage/AutomatedRequestTriage.csproj",
+                                "--no-launch-profile",
+                                "--urls",
+                                "http://localhost:5080"
+                        ],
+                        "options": {
+                                "env": {
+                                        "ASPNETCORE_ENVIRONMENT": "Development"
+                                }
+                        },
+                        "isBackground": true,
+                        "problemMatcher": []
+                }
+        ]
+}

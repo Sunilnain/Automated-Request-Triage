@@ -1,0 +1,28 @@
+@model RegisterInput
+@{ ViewData["Title"] = "Create account"; }
+<div class="page-heading"><div><div class="eyebrow">NEW ACCOUNT</div><h1>Create an account</h1><p class="text-muted">Sign up to submit requests and track their progress.</p></div></div>
+<form asp-action="Register" method="post" class="request-form" style="max-width: 480px">
+    <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+    <div class="mb-4"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" autocomplete="name" required maxlength="100" /><span asp-validation-for="Name" class="text-danger"></span></div>
+    <div class="mb-4"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" autocomplete="username" required maxlength="200" /><span asp-validation-for="Email" class="text-danger"></span></div>
+    <div class="mb-4"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" autocomplete="new-password" required minlength="8" maxlength="100" /><span asp-validation-for="Password" class="text-danger"></span></div>
+    <div class="mb-4"><label asp-for="ConfirmPassword" class="form-label"></label><input asp-for="ConfirmPassword" class="form-control" autocomplete="new-password" required maxlength="100" /><span asp-validation-for="ConfirmPassword" class="text-danger"></span></div>
+    <div class="mb-4"><label asp-for="Team" class="form-label"></label>
+        <select asp-for="Team" class="form-select" id="account-type">
+            <option value="">Employee (submit requests)</option>
+            @foreach (var value in Enum.GetValues<SupportTeam>()) { <option value="@value" selected="@(Model.Team == value)">@value.Label() admin (review requests)</option> }
+        </select><span asp-validation-for="Team" class="text-danger"></span></div>
+    <div class="mb-4" id="access-code-group" hidden><label asp-for="AccessCode" class="form-label"></label><input asp-for="AccessCode" class="form-control" autocomplete="off" maxlength="100" /><div class="form-text">Admin accounts need an access code from your administrator.</div><span asp-validation-for="AccessCode" class="text-danger"></span></div>
+    <div class="form-actions"><button class="btn btn-primary" type="submit"><i class="bi bi-person-plus" aria-hidden="true"></i> Create account</button><a asp-action="Login" class="btn btn-link">I already have an account</a></div>
+</form>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        const type = document.getElementById('account-type');
+        const group = document.getElementById('access-code-group');
+        const code = group.querySelector('input');
+        const sync = () => { group.hidden = !type.value; code.required = !!type.value; };
+        type.addEventListener('change', sync);
+        sync();
+    </script>
+}

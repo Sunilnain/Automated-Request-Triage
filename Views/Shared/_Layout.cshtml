@@ -1,0 +1,81 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Automated Request Triage</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="app-header">
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <div class="container app-container">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index"><span class="brand-mark"><i class="bi bi-inboxes" aria-hidden="true"></i></span><span>Automated Request<br />Triage</span></a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-nav" aria-controls="main-nav"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div id="main-nav" class="navbar-collapse collapse justify-content-end">
+                    @{
+                        var signedIn = User.Identity?.IsAuthenticated == true;
+                        var adminTeam = User.AdminTeam();
+                        var navItems = new List<(string, string, string, string)>();
+                        if (adminTeam is not null)
+                        {
+                            navItems.Add(("Home", "Index", "Overview", "grid"));
+                            navItems.Add(("Requests", "Drafts", "Review Drafts", "clipboard-check"));
+                            navItems.Add(("Tickets", "Index", "Ticket Queue", "stack"));
+                        }
+                        else if (signedIn)
+                        {
+                            navItems.Add(("Requests", "Mine", "My Requests", "list-check"));
+                        }
+                        if (signedIn) navItems.Add(("Requests", "Submit", "Submit Request", "plus-circle"));
+                    }
+                    <ul class="navbar-nav gap-lg-2">
+                        @foreach (var item in navItems)
+                        {
+                            var active = ViewContext.RouteData.Values["controller"]?.ToString() == item.Item1 && ViewContext.RouteData.Values["action"]?.ToString() == item.Item2;
+                            <li class="nav-item"><a class="nav-link @(active ? "active" : "")" aria-current="@(active ? "page" : null)" asp-controller="@item.Item1" asp-action="@item.Item2"><i class="bi bi-@item.Item4" aria-hidden="true"></i> @item.Item3</a></li>
+                        }
+                        @if (signedIn)
+                        {
+                            <li class="nav-item d-flex align-items-center gap-2 ms-lg-3">
+                                <span class="text-white-50 small"><i class="bi bi-person-circle" aria-hidden="true"></i> @User.UserName() &middot; @(adminTeam is { } team ? $"{team.Label()} admin" : "Employee")</span>
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="m-0"><button type="submit" class="btn btn-sm btn-outline-light"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Sign out</button></form>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container app-container">
+        <main id="main-content">
+            @if (TempData["Success"] is string success)
+            {
+                <div class="alert alert-success" role="status"><i class="bi bi-check-circle" aria-hidden="true"></i> @success</div>
+            }
+            @if (TempData["Error"] is string error)
+            {
+                <div class="alert alert-danger" role="alert">@error</div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="app-footer">
+        <div class="container app-container footer-content">
+            <span><i class="bi bi-circle-fill" aria-hidden="true"></i> Local proof of concept</span>
+            <span>In-memory data resets when the app restarts.</span>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,16 @@
+@model IReadOnlyList<Ticket>
+@{ ViewData["Title"] = "Review Drafts"; }
+<div class="page-heading"><div><div class="eyebrow">HUMAN REVIEW@((ViewData["Team"] as string) is { } team ? " · " + team.ToUpperInvariant() : "")</div><h1>Review drafts <span class="count-label">@Model.Count</span></h1><p class="text-muted">Requests awaiting your decision.</p></div><a class="btn btn-primary" asp-action="Submit"><i class="bi bi-plus-lg" aria-hidden="true"></i> New request</a></div>
+@if (Model.Count == 0)
+{
+    <div class="empty-state"><i class="bi bi-check2-circle" aria-hidden="true"></i><h2>No pending drafts</h2><p>All submitted requests have been reviewed.</p><a class="btn btn-primary" asp-action="Submit">Submit a request</a></div>
+}
+else
+{
+    <div class="draft-grid">
+    @foreach (var ticket in Model.OrderByDescending(ticket => ticket.Draft.Priority))
+    {
+        <article class="draft-card"><div class="d-flex justify-content-between gap-2"><span class="ticket-meta">REQ-@ticket.Id</span><span class="badge priority-@ticket.Draft.Priority.ToString().ToLowerInvariant()">@ticket.Draft.Priority</span></div><h2><a asp-action="Review" asp-route-id="@ticket.Id">@ticket.Draft.Title</a></h2><p>@ticket.Draft.Summary</p><div class="row-badges"><span class="badge category-badge">@ticket.Draft.Category.Label()</span><span class="badge status-pendingreview">Pending Review</span></div><div class="draft-card-footer"><div><strong>@ticket.Request.RequesterName</strong><time datetime="@ticket.CreatedAt.ToString("O")">@ticket.CreatedAt.ToString("dd MMM, HH:mm") UTC</time></div><a class="icon-action" asp-action="Review" asp-route-id="@ticket.Id" title="Review draft #@ticket.Id" aria-label="Review draft #@ticket.Id"><i class="bi bi-arrow-right" aria-hidden="true"></i></a></div></article>
+    }
+    </div>
+}

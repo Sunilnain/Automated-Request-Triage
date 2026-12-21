@@ -1,0 +1,21 @@
+@model IReadOnlyList<Ticket>
+@{ ViewData["Title"] = "My Requests"; }
+<div class="page-heading"><div><div class="eyebrow">YOUR REQUESTS</div><h1>My requests <span class="count-label">@Model.Count</span></h1><p class="text-muted">Track where each request is and who is handling it.</p></div><a class="btn btn-primary" asp-action="Submit"><i class="bi bi-plus-lg" aria-hidden="true"></i> New request</a></div>
+@if (Model.Count == 0)
+{
+    <div class="empty-state"><i class="bi bi-inbox" aria-hidden="true"></i><h2>No requests yet</h2><p>Requests you submit will appear here.</p><a class="btn btn-primary" asp-action="Submit">Submit a request</a></div>
+}
+else
+{
+    <div class="table-responsive queue-table"><table class="table align-middle"><thead><tr><th scope="col">Request</th><th scope="col">Handled by</th><th scope="col">Status</th><th scope="col">Submitted (UTC)</th></tr></thead><tbody>
+    @foreach (var ticket in Model)
+    {
+        <tr>
+            <td><span class="ticket-meta">REQ-@ticket.Id</span><span class="queue-title">@ticket.Draft.Title</span></td>
+            <td>@ticket.Draft.Team.Label()</td>
+            <td><span class="badge status-@ticket.Status.ToString().ToLowerInvariant()">@ticket.Status.Label()</span></td>
+            <td><time datetime="@ticket.CreatedAt.ToString("O")">@ticket.CreatedAt.ToString("dd MMM yyyy")<small>@ticket.CreatedAt.ToString("HH:mm")</small></time></td>
+        </tr>
+    }
+    </tbody></table></div>
+}
